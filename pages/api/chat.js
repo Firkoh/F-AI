@@ -1,3 +1,5 @@
+// pages/api/chat.js
+
 import { OpenAI } from "openai";
 
 export default async function handler(req, res) {
@@ -5,8 +7,8 @@ export default async function handler(req, res) {
     return res.status(405).end();
   }
 
-  const { prompt } = req.body;
-  const baseUrl = process.env.HUGGING_FACE_BASE_URL;
+  // PERUBAHAN UTAMA DI SINI: Menerima seluruh riwayat percakapan
+  const { chatHistory } = req.body;
   const API_TOKEN = process.env.HUGGING_FACE_API_TOKEN;
 
   if (!API_TOKEN) {
@@ -15,26 +17,20 @@ export default async function handler(req, res) {
 
   try {
     const client = new OpenAI({
-      baseURL: baseUrl,
+      baseURL: "https://router.huggingface.co/v1",
       apiKey: API_TOKEN,
     });
 
     const stream = await client.chat.completions.create({
-      model: "openai/gpt-oss-120b:novita",
-      messages: [
-        {
-          role: "user",
-          content: prompt
-        },
-      ],
+      model: "openai/gpt-oss-20b:fireworks-ai",
+      // PERUBAHAN UTAMA DI SINI: Menggunakan array chatHistory
+      messages: chatHistory,
       stream: true,
     });
 
-    // Menyiapkan header untuk streaming
     res.setHeader('Content-Type', 'text/plain');
     res.setHeader('Transfer-Encoding', 'chunked');
 
-    // Meneruskan setiap chunk dari stream ke klien
     for await (const chunk of stream) {
       const content = chunk.choices[0]?.delta?.content || "";
       res.write(content);
