@@ -6,7 +6,6 @@ export default function Home() {
   const [chatHistory, setChatHistory] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Ref untuk scroll otomatis ke bawah
   const chatEndRef = useRef(null);
 
   const scrollToBottom = () => {
@@ -23,13 +22,11 @@ export default function Home() {
 
     const newUserMessage = { role: 'user', content: prompt };
 
-    // Perbarui riwayat dengan pesan pengguna
     const updatedChatHistory = [...chatHistory, newUserMessage];
     setChatHistory(updatedChatHistory);
-    setPrompt(''); // Kosongkan input prompt
+    setPrompt('');
 
     try {
-      // Mengirimkan seluruh riwayat percakapan ke API
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -46,7 +43,6 @@ export default function Home() {
       const decoder = new TextDecoder();
       let done = false;
 
-      // Inisialisasi pesan AI baru dalam riwayat
       let newAssistantMessage = { role: 'assistant', content: '' };
       setChatHistory(prev => [...prev, newAssistantMessage]);
 
@@ -85,7 +81,6 @@ export default function Home() {
           F-AI
         </h1>
 
-        {/* Kontainer Riwayat Percakapan */}
         <div className="flex-grow overflow-y-auto space-y-4 mb-4 p-4 rounded-xl bg-yellow-700">
           {chatHistory.map((message, index) => (
             <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -121,3 +116,4 @@ export default function Home() {
     </div>
   );
 }
+

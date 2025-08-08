@@ -1,5 +1,3 @@
-// pages/api/chat.js
-
 import { OpenAI } from "openai";
 
 export default async function handler(req, res) {
@@ -7,7 +5,6 @@ export default async function handler(req, res) {
     return res.status(405).end();
   }
 
-  // PERUBAHAN UTAMA DI SINI: Menerima seluruh riwayat percakapan
   const { chatHistory } = req.body;
   const API_TOKEN = process.env.HUGGING_FACE_API_TOKEN;
 
@@ -23,7 +20,6 @@ export default async function handler(req, res) {
 
     const stream = await client.chat.completions.create({
       model: "openai/gpt-oss-20b:fireworks-ai",
-      // PERUBAHAN UTAMA DI SINI: Menggunakan array chatHistory
       messages: chatHistory,
       stream: true,
     });
@@ -42,3 +38,4 @@ export default async function handler(req, res) {
     res.status(500).json({ error: 'Failed to stream response from AI model.' });
   }
 }
+
